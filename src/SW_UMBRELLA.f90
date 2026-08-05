@@ -276,8 +276,12 @@ CONTAINS
 
        t = t+dt
 
-       !$OMP PARALLEL DO private(j,k)
-
+       ! NOTE: this loop is deliberately serial. The max_up_dist / max_cw_distL
+       ! / max_cw_distR updates below are arg-max reductions whose ties are
+       ! broken by iteration order, and the winning points (x1,y1), (x2,y2),
+       ! (x3,y3) define the new umbrella source circle, so running it on more
+       ! than one thread changes the reported upwind spreading. It is a single
+       ! pass per timestep and does not show up in the profile.
        max_up_dist = r_source
        x1 = x_source - r_source*u_atm_umbl / ( SQRT( u_atm_umbl**2+v_atm_umbl**2 ) )
        y1 = y_source - r_source*v_atm_umbl / ( SQRT( u_atm_umbl**2+v_atm_umbl**2 ) )
@@ -341,8 +345,6 @@ CONTAINS
           END IF
 
        END DO
-
-       !$OMP END PARALLEL DO
 
        !WRITE(6,*) max_up_dist
        !WRITE(6,*) x1,y1,x2,y2,x3,y3
