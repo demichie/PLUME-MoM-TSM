@@ -1503,6 +1503,9 @@ CONTAINS
     REAL(wp) :: f1i_f2j(n_nodes,n_nodes)
 
 
+    ! each (i_part,i_sect,j_part,j_sect) writes its own slice of kernel_aggr
+    !$OMP PARALLEL DO COLLAPSE(4) DEFAULT(SHARED)                               &
+    !$OMP PRIVATE(i_part,i_sect,j_part,j_sect,i_node,j_node,kernel_ji)
     DO i_part=1,n_part 
 
        DO i_sect=1,n_sections
@@ -1540,11 +1543,17 @@ CONTAINS
        END DO
 
     END DO
+    !$OMP END PARALLEL DO
 
     !--- Birth and death terms due to aggregation
     birth_mom(0:n_mom-1,1:n_sections,1:n_part) = 0.0_wp
     death_mom(0:n_mom-1,1:n_sections,1:n_part) = 0.0_wp
 
+    ! death_mom is indexed by the two outer loops, so each thread owns its
+    ! own entries; birth_mom is indexed by k_sect and needs a reduction
+    !$OMP PARALLEL DO COLLAPSE(2) DEFAULT(SHARED)                               &
+    !$OMP PRIVATE(i_part,i_sect,j_part,j_sect,k_sect,i_node,f1i,f2j,f1i_f2j,    &
+    !$OMP         integrand_ijkm) REDUCTION(+:birth_mom)
     ! loop over all particles which aggregate i_part
     DO i_part=1,n_part 
        
@@ -1623,6 +1632,7 @@ CONTAINS
        END DO
 
     END DO
+    !$OMP END PARALLEL DO
 
     RETURN
     
