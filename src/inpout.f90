@@ -1136,8 +1136,8 @@ CONTAINS
        
        DO i_sect = 1,n_sections
 
-          diam = 1.E-3_wp * 2.0_wp**( - phiR(i_sect) )
-          rhop = particles_density( i_part,phiR(i_sect) )
+          diam = 1.E-3_wp * 2.0_wp**( - phiL(i_sect) )
+          rhop = particles_density( i_part,phiL(i_sect) )
        
           M(i_sect+1,i_part) = rhop * (pi_g / 6.0_wp * diam**3)
 
