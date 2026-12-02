@@ -446,7 +446,7 @@ CONTAINS
          rho_solid_tot_avg + liquid_water_mass_fraction / rho_lw +              &
          ice_mass_fraction / rho_ice )
 
-    WRITE(6,*) 'Density of the mixture at the vent ',rho_mix    
+    IF ( verbose_level .GE. 2 ) WRITE(6,*) 'Density of the mixture at the vent ',rho_mix    
 
     DO i_part = 1,n_part
 
