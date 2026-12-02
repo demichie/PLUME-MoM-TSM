@@ -357,7 +357,7 @@ CONTAINS
 
     gas_mass_fraction = volcgas_mix_mass_fraction + water_vapor_mass_fraction
 
-    WRITE(6,*) 'Mixture temperature at the vent =',t_mix
+    IF ( verbose_level .GE. 2 ) WRITE(6,*) 'Mixture temperature at the vent =',t_mix
 
     IF (( added_water_mass_fraction .GT. 0.0_wp ) .AND. (.NOT.inversion_flag)) THEN
 
